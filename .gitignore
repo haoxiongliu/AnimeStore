@@ -1,0 +1,25 @@
+# Dependencies & local tool binaries
+node_modules/
+bin/
+vendor/
+__pycache__/
+*.pyc
+
+# Local generated media & preview artifacts
+covers/
+previews/
+startup.log
+*.tmp
+*.lock
+
+# Personal tracking & watch progress state
+subscriptions.json
+watch-archive.json
+watch-progress.json
+
+# Runtime-generated online catalogs & scrape caches
+research/
+public/kaygez.json
+public/fall.json
+public/airings.json
+2026-10.md

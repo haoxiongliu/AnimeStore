@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AnimeStore · 本地番剧库</title><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/style.css">
+<script defer src="/hls.js"></script><script defer src="/shelf.js"></script><script defer src="/app.js"></script></head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#home"><img src="/logo.svg" width="38" height="38">AnimeStore</a>
+<nav><a href="#home">番剧库</a><a href="#history">最近观看</a><a href="#likes">我的收藏</a><a href="#folders">文件夹</a></nav>
+<label class="search"><i data-i="search"></i><input id="q" type="search" placeholder="搜索番剧、字幕组" aria-label="搜索番剧、字幕组"><kbd>/</kbd></label>
+<button id="refresh" class="icon" title="重新扫描本地文件夹" aria-label="刷新片库"><i data-i="refresh"></i></button>
+<a id="edge" class="icon" href="microsoft-edge:http://127.0.0.1:12772/" title="用 Edge 打开当前页面" aria-label="用 Edge 打开当前页面"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M11 13 21 3m-7 0h7v7"/></svg></a>
+</div></header>
+<main class="wrap" id="main"></main>
+<div id="toast" role="status"></div>
+</body></html>
