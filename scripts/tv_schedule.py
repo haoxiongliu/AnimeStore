@@ -22,9 +22,10 @@ FINALES = {
     'k2cbad22a3d4c2a':(12,'2026-09-22 21:55','tvk'),
 }
 mapping = json.loads((ROOT/'config'/'tv-map.json').read_text(encoding='utf8'))
+_ch_file = ROOT/'research'/'tv-channels.xml'
 channels = {int(x.findtext('ChID')):x.findtext('ChName') for x in
-            ET.parse(ROOT/'research'/'tv-channels.xml').iter('ChItem')
-            if int(x.findtext('ChGID') or 0) in TV_GROUPS}
+            ET.parse(_ch_file).iter('ChItem')
+            if int(x.findtext('ChGID') or 0) in TV_GROUPS} if _ch_file.exists() else {}
 
 
 def atomic(path, data):
