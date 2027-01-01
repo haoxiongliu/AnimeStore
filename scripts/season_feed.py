@@ -78,7 +78,7 @@ def discover(now):
     time.sleep(1.7)
 
 def prepare(now):
-    rules=load('collections.json')
+    rules=load('config/collections.json')
     catalog=load('public/kaygez.json')
     by_tid={mapping[g['id']][0]:g for g in catalog if g['id'] in mapping}
     rows=[{**row,'season':'2026-10'} for row in load('public/fall.json')]
@@ -98,7 +98,7 @@ def prepare(now):
     return rows
 
 def build(rows,now):
-    rules=load('collections.json')
+    rules=load('config/collections.json')
     catalog=load('public/kaygez.json')
     groups={g['id']:g for g in catalog}
     by_title={r['title']:r for r in rows}

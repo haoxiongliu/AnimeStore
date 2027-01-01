@@ -52,7 +52,7 @@ def check(catalog,active):
     batch=selection(catalog,active,health,now)
     results=[]
     if batch:
-        run=subprocess.run(['node','check-links.mjs'],cwd=ROOT,timeout=58,check=True,
+        run=subprocess.run(['node','server/check-links.mjs'],cwd=ROOT,timeout=58,check=True,
             input=json.dumps(batch),capture_output=True,encoding='utf8')
         results=json.loads(run.stdout)
     lookup={f"{v['bv']}:{v['p']}":v for v in batch}

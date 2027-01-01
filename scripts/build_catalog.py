@@ -1,7 +1,7 @@
 """Build the online shelf from public Bilibili archive snapshots. No credentials."""
 from pathlib import Path
 import json,re,hashlib,os,tempfile
-root=Path(__file__).resolve().parent
+root=Path(__file__).resolve().parent.parent
 data=root/'research'
 def read(p):return json.loads(p.read_text(encoding='utf8'))
 uploads=read(data/'uploads.json')

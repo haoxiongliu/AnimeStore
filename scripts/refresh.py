@@ -1,5 +1,7 @@
 """Only add unambiguous episode links. Manual and morning checks share a lock."""
-import hashlib, sys, msvcrt
+import hashlib, sys
+if sys.platform=='win32':import msvcrt
+else:import fcntl
 from collections import defaultdict
 from datetime import datetime
 import time,re,requests,json
@@ -80,7 +82,7 @@ def episodes(x):
             yield [x['bv_id'],int(p['page']),int(p['id']),int(m[1])]
 
 def merge(feed,posts,edits,decisions):
-    rules=load('collections.json')
+    rules=load('config/collections.json')
     base={identity(g):g for g in load('public/kaygez.json')}
     base.update(edits)
     allgroups={identity(g):g for g in feed['rows']}
@@ -232,7 +234,9 @@ def run(offline=False):
 
 if __name__=='__main__':
     with (DATA/'refresh.lock').open('a+b') as lock:
-        try:msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+        try:
+            if sys.platform=='win32':msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+            else:fcntl.flock(lock.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
         except OSError:sys.exit('Already running')
         sys.exit(1 if run('--offline' in sys.argv) else 0)
 

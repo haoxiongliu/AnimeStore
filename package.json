@@ -1,15 +1,26 @@
 {
-  "name": "anime-local",
+  "name": "animestore",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "private": true,
+  "description": "Local + Bilibili hybrid anime library & player with MV3 web-fullscreen sync",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/haoxiongliu/AnimeStore.git"
+  },
+  "scripts": {
+    "start": "node server/server.mjs",
+    "launch": "node server/launch.mjs",
+    "check": "node --check server/server.mjs && node --check server/subscriptions.mjs && node --check server/launch.mjs && node --check server/check-links.mjs && node --check public/app.js && node --check public/shelf.js && node --check edge-progress/progress.js && node --check scripts/pack-release.mjs",
+    "test": "npm run check && npm run test:py",
+    "test:py": "python -m unittest discover -s tests/unit -p \"test_*.py\"",
+    "test:e2e": "node tests/e2e/test-webfull.mjs && node tests/e2e/test-inline.mjs",
+    "pack": "node scripts/pack-release.mjs"
+  },
   "dependencies": {
     "hls.js": "^1.7.5",
     "playwright": "^1.66.1"

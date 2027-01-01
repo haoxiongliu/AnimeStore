@@ -1,8 +1,13 @@
-import json,unittest
+import json, sys, unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts'))
 import refresh as r
 from add_sources import merge_verified
 from link_health import verdict,selection
 from unittest.mock import patch
+
+HAS_SNAPSHOT=(ROOT/'research/tracking-feed.json').exists() and (ROOT/'public/kaygez.json').exists() and (ROOT/'research/uploads.json').exists()
 
 class Refresh(unittest.TestCase):
     def test_health(self):
@@ -60,6 +65,7 @@ class Refresh(unittest.TestCase):
         self.assertFalse(r.complete(rows+[[61,6200,1,30,0]],all_eps,{12},6100))
         rows[-1][-1]=0
         self.assertFalse(r.complete(rows,all_eps,{12},6100))
+    @unittest.skipUnless(HAS_SNAPSHOT,'Requires local catalog snapshot')
     def test_completed_skipped(self):
         self.feed['completed']={self.key:dict(count=12)}
         self.assertEqual(r.merge(self.feed,[self.x],{},{self.key:'following'}),0)
@@ -76,11 +82,13 @@ class Refresh(unittest.TestCase):
              patch('refresh.load',side_effect=fixture):
             self.assertEqual(r.completion(feed,edits,{},300)[key]['count'],2)
     def setUp(self):
+        if not HAS_SNAPSHOT:return
         self.feed=r.load('research/tracking-feed.json')
         self.g=next(x for x in r.load('public/kaygez.json') if x['title']=='药屋少女的呢喃 第三季')
         self.key=r.identity(self.g)
         self.x=next(x for x in r.load('research/uploads.json') if x['bv_id']==self.g['parts'][-1][0])
         self.x['pages'].append(dict(title='(13)',page=13,id=123,duration=1440))
+    @unittest.skipUnless(HAS_SNAPSHOT,'Requires local catalog snapshot')
     def test_update(self):
         out={}
         for status in ['paused','dropped','done']:
@@ -95,6 +103,7 @@ class Refresh(unittest.TestCase):
         self.assertEqual(out[self.key]['parts'][-1][-1],14)
         self.x['pages'][0]['title']='第9话'
         self.assertEqual(r.merge(self.feed,[self.x],out,{self.key:'following'}),0)
+    @unittest.skipUnless(HAS_SNAPSHOT,'Requires local catalog snapshot')
     def test_placeholder(self):
         out={}
         self.x.update(bv_id='BV0123456789',title='『脑洞学生会』第3话',

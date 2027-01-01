@@ -6,7 +6,9 @@ Set basic to true for individual posts only playable in the standard embed.
 Existing links take priority unless replaces lists the exact failed links as
 [[episode number, old BV, old P], ...]. Keep the original playback IDs.
 """
-import hashlib, json, msvcrt, re, sys, time
+import hashlib, json, re, sys, time
+if sys.platform=='win32':import msvcrt
+else:import fcntl
 from pathlib import Path
 from refresh import DATA, active_keys, atomic, completion, identity, load
 
@@ -64,7 +66,8 @@ def merge_verified(records, catalog, active, edits, now):
 
 def apply(records):
     with (DATA/'refresh.lock').open('a+b') as lock:
-        msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+        if sys.platform=='win32':msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+        else:fcntl.flock(lock.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
         feed=load('research/tracking-feed.json')
         edits=load('research/link-delta.json',{})
         decisions=load('subscriptions.json',{})

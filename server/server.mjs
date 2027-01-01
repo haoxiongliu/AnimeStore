@@ -6,8 +6,8 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-const base=path.dirname(fileURLToPath(import.meta.url)), root=path.resolve(base,'../anime');
-const run=promisify(execFile), port=12772, step=6;
+const base=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'), root=path.resolve(base,'../anime');
+const run=promisify(execFile), port=Number(process.env.ANIMESTORE_PORT)||12772, step=6;
 const ff=path.join(base,'bin','ffmpeg.exe'), probe=path.join(base,'bin','ffprobe.exe');
 const idFor=s=>createHash('sha256').update(s).digest('hex').slice(0,20);
 const art=path.join(base,'covers');
@@ -123,7 +123,7 @@ let nextTvUpdate=0
 function refreshTv(){
  if(Date.now()<nextTvUpdate)return
  nextTvUpdate=Date.now()+12*3600000
- execFile(py,['-X','utf8','tv_schedule.py'],{cwd:base,windowsHide:true,timeout:150000},err=>{
+ execFile(py,['-X','utf8','scripts/tv_schedule.py'],{cwd:base,windowsHide:true,timeout:150000},err=>{
   if(err)console.error('日本电视时间表更新失败，继续使用本地缓存。')
  })
 }

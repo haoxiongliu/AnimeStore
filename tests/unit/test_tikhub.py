@@ -2,14 +2,21 @@
 import json
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 import threading
 import unittest
 from unittest.mock import patch
 import importlib.util
-import tikhub_sync as sync
+
+ROOT = Path(__file__).resolve().parents[2]
+HAS_CACHE = (ROOT/'research/uploads.json').exists() and (ROOT/'research/all-series.json').exists() and (ROOT/'public/fall.json').exists() and (ROOT/'research/season_cache').exists()
+if HAS_CACHE:
+    sys.path.insert(0, str(ROOT/'scripts'))
+    import tikhub_sync as sync
 
 
+@unittest.skipUnless(HAS_CACHE, 'Requires local catalog snapshot and season_cache')
 class SyncTest(unittest.TestCase):
     def test_shape(self):
         bv = 'BV1L5MP6ZEhq'
@@ -29,11 +36,12 @@ class SyncTest(unittest.TestCase):
             base = sync.catalog.root
             (root/'public').mkdir()
             (root/'research').mkdir()
-            for name in ['build_catalog.py','public/fall.json','research/uploads.json','research/all-series.json']:
+            (root/'scripts').mkdir()
+            for name in ['scripts/build_catalog.py','public/fall.json','research/uploads.json','research/all-series.json']:
                 shutil.copy(base/name,root/name)
             shutil.copytree(base/'research/season_cache',root/'research/season_cache')
             def load():
-                spec = importlib.util.spec_from_file_location('temp_catalog',root/'build_catalog.py')
+                spec = importlib.util.spec_from_file_location('temp_catalog',root/'scripts/build_catalog.py')
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)
                 return module

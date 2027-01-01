@@ -5,7 +5,7 @@ import {promisify} from 'node:util'
 import {execFile} from 'node:child_process'
 const run=promisify(execFile)
 const py=process.platform==='win32'?'python.exe':'python3'
-const file=name=>fileURLToPath(new URL(name,import.meta.url))
+const file=name=>fileURLToPath(new URL('../'+name,import.meta.url))
 const read=(name,def)=>fs.existsSync(file(name))?JSON.parse(fs.readFileSync(file(name),'utf8')):def
 function write(name,data){
  const target=file(name)
@@ -187,7 +187,7 @@ let job
 async function update(){
  const last=read('research/refresh-status.json',null)
  if(last&&!last.errors.length&&Date.now()-last.at<60000)return {...last,cached:true}
- await run(py,['-X','utf8','refresh.py'],{cwd:file('.'),windowsHide:true,timeout:265000,encoding:'utf8'}).catch(err=>{
+ await run(py,['-X','utf8','scripts/refresh.py'],{cwd:file('.'),windowsHide:true,timeout:265000,encoding:'utf8'}).catch(err=>{
   const report=read('research/refresh-status.json',null)
   if(!report||report.at===last?.at)throw err
  })

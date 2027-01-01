@@ -1,8 +1,9 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
-import path from 'node:path'
-const ext=path.join(process.env.LOCALAPPDATA,'Microsoft/Edge/User Data/Default/Extensions/jpbjcnkcffbooppibceonlgknpkniiff/3.4.128_0')
-const ctx=await chromium.launchPersistentContext('',{channel:'msedge',headless:true,viewport:{width:1440,height:920},ignoreDefaultArgs:['--disable-extensions'],args:['--mute-audio','--disable-extensions-except='+ext,'--load-extension='+ext]})
+import fs from 'node:fs'
+const ext=process.env.SPEED_EXT_DIR||''
+const hasExt=Boolean(ext&&fs.existsSync(ext))
+const ctx=await chromium.launchPersistentContext('',{channel:'msedge',headless:true,viewport:{width:1440,height:920},...(hasExt?{ignoreDefaultArgs:['--disable-extensions'],args:['--mute-audio','--disable-extensions-except='+ext,'--load-extension='+ext]}:{args:['--mute-audio']})})
 try {
  const p=await ctx.newPage()
  p.setDefaultTimeout(10000)
@@ -21,14 +22,16 @@ try {
  }
  await verify()
  await p.screenshot({path:'previews/hd-test.jpg'})
- const popup=await ctx.newPage()
- await popup.goto("chrome-extension://jpbjcnkcffbooppibceonlgknpkniiff/popup.html")
- await popup.getByText('2.00',{exact:true}).first().click({timeout:3500})
- await popup.close()
- await p.bringToFront()
+ if(hasExt){
+  const popup=await ctx.newPage()
+  await popup.goto("chrome-extension://jpbjcnkcffbooppibceonlgknpkniiff/popup.html")
+  await popup.getByText('2.00',{exact:true}).first().click({timeout:3500})
+  await popup.close()
+  await p.bringToFront()
+ }
  await p.setViewportSize({width:1920,height:1080})
  await verify()
- assert.equal(await v.evaluate(e=>e.playbackRate),2)
+ if(hasExt)assert.equal(await v.evaluate(e=>e.playbackRate),2)
  await p.locator('.eps a').nth(2).click()
  await verify()
  assert.match(await p.locator('iframe').getAttribute('src'),/p=3$/)

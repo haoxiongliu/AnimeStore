@@ -1,8 +1,9 @@
 import {chromium} from 'playwright'
-import path from 'node:path'
+import fs from 'node:fs'
 import assert from 'node:assert/strict'
-const ext=path.join(process.env.LOCALAPPDATA,'Microsoft/Edge/User Data/Default/Extensions/jpbjcnkcffbooppibceonlgknpkniiff/3.4.128_0')
-const ctx=await chromium.launchPersistentContext('',{channel:'msedge',headless:true,viewport:{width:1440,height:920},ignoreDefaultArgs:['--disable-extensions'],args:['--mute-audio','--disable-extensions-except='+ext,'--load-extension='+ext]})
+const ext=process.env.SPEED_EXT_DIR||''
+const hasExt=Boolean(ext&&fs.existsSync(ext))
+const ctx=await chromium.launchPersistentContext('',{channel:'msedge',headless:true,viewport:{width:1440,height:920},...(hasExt?{ignoreDefaultArgs:['--disable-extensions'],args:['--mute-audio','--disable-extensions-except='+ext,'--load-extension='+ext]}:{args:['--mute-audio']})})
 try{
 const p=await ctx.newPage(),wait=ms=>p.waitForTimeout(ms)
 p.on('pageerror',e=>console.log('page error',e.message.slice(0,120)))
@@ -30,11 +31,13 @@ async function report(name){
 await report('P1')
 await p.locator('.eps a').nth(2).click()
 await report('P3')
-const pop=await ctx.newPage()
-await pop.goto("chrome-extension://jpbjcnkcffbooppibceonlgknpkniiff/popup.html")
-await pop.getByText('2.00',{exact:true}).first().click({timeout:3500})
-await wait(400);await pop.close();await p.bringToFront()
-await report('speed')
+if(hasExt){
+ const pop=await ctx.newPage()
+ await pop.goto("chrome-extension://jpbjcnkcffbooppibceonlgknpkniiff/popup.html")
+ await pop.getByText('2.00',{exact:true}).first().click({timeout:3500})
+ await wait(400);await pop.close();await p.bringToFront()
+ await report('speed')
+}
 await p.fill('#q','世界最强的魔女')
 await p.locator('article a').first().click()
 await report('popular')

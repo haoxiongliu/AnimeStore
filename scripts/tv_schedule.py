@@ -5,7 +5,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 import requests
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT/'research'/'tv-schedule'
 OUTPUT = ROOT/'public'/'airings.json'
 JST = timezone(timedelta(hours=9))
@@ -21,7 +21,7 @@ FINALES = {
     'k25ed8c1aea8613':(12,'2026-06-23 21:55','tvk'),
     'k2cbad22a3d4c2a':(12,'2026-09-22 21:55','tvk'),
 }
-mapping = json.loads((ROOT/'tv-map.json').read_text(encoding='utf8'))
+mapping = json.loads((ROOT/'config'/'tv-map.json').read_text(encoding='utf8'))
 channels = {int(x.findtext('ChID')):x.findtext('ChName') for x in
             ET.parse(ROOT/'research'/'tv-channels.xml').iter('ChItem')
             if int(x.findtext('ChGID') or 0) in TV_GROUPS}

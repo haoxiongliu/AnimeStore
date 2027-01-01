@@ -18,12 +18,12 @@ def index():
         names={clean(t) for t in [i['title'],*i['titleTranslate'].get('zh-Hans',[])] if t}
         db.append((int(sid),i['begin'][:7],names,i['title'],i.get('officialSite','').rstrip('/')))
     groups=load('public/kaygez.json')+list(load('research/link-delta.json',{}).values())
-    mapping=load('tv-map.json')
+    mapping=load('config/tv-map.json')
     for title,season in re.findall(r"'([^']+)':'(\d{4}-\d\d)'",(ROOT/'public/shelf.js').read_text(encoding='utf8')):
         groups.append(dict(title=title,season=season))
     feed=load('research/tracking-feed.json',{})
     groups+=feed.get('rows',[])
-    assigned=load('bangumi-overrides.json',{})
+    assigned=load('config/bangumi-overrides.json',{})
     missing=[]
     month=lambda code:int(code[:4])*12+int(code[5:7]) if re.fullmatch(r'\d{4}-\d\d',code) else None
     for g in groups:

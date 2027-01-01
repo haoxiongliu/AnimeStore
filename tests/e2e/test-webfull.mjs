@@ -1,9 +1,10 @@
 import {chromium} from 'playwright'
 import path from 'node:path'
+import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 
 const url='http://127.0.0.1:12772/#bili/k404d810499a10f-BV1wC2Vz5EvG-1'
-const ext=path.resolve('edge-progress')
+const ext=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../edge-progress')
 const ctx=await chromium.launchPersistentContext('',{
  channel:'msedge',headless:true,viewport:{width:1440,height:920},
  ignoreDefaultArgs:['--disable-extensions'],
